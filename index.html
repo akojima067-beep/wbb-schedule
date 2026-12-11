@@ -85,6 +85,8 @@ header{background:linear-gradient(160deg,#4a4550,#34303a);color:#fff;padding:14p
 .k-朝練のみ{background:var(--pinkSoft);color:var(--pink)}
 .k-自主トレ{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .k-OFF{background:light-dark(#ece7ea,#2c272e);color:var(--mute)}
+.tag.k-OFF{font-size:18px;font-weight:800;padding:6px 18px;letter-spacing:.04em;color:light-dark(#6f6570,#c9bec6)}
+.main .tag.k-OFF{font-size:22px;padding:8px 22px}
 .k-未定{background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1.5px var(--line)}
 .time{font-size:18px;font-weight:700;margin:2px 0 6px}
 .main .time{font-size:22px}
@@ -168,7 +170,7 @@ function card(d,main){
   return `<article class="d${main?" main":""}">
     ${r?`<div class="lbl">${r}</div>`:""}
     <div class="dh"><span class="dn">${d.getMonth()+1}/${d.getDate()}</span><span class="dw ${w===0?"sun":w===6?"sat":""}">（${WD[w]}）</span><span class="tag k-${esc(k)}">${esc(k)}</span></div>
-    ${i.time?`<div class="time">${esc(i.time)}</div>`:(i.kind==="OFF"?`<div class="empty">部活はお休みです</div>`:!i.kind?`<div class="empty">予定はまだ決まっていません</div>`:"")}
+    ${i.time?`<div class="time">${esc(i.time)}</div>`:(!i.kind?`<div class="empty">予定はまだ決まっていません</div>`:"")}
     ${i.ev?`<div class="row"><b>学校行事</b><span>${esc(i.ev)}</span></div>`:""}
     ${i.note?`<div class="row"><b>備考</b><span>${esc(i.note)}</span></div>`:""}
   </article>`;
@@ -176,7 +178,7 @@ function card(d,main){
 function render(){
   $("ym").textContent=`${cur.getFullYear()}年`;
   $("bigDate").innerHTML=`${cur.getMonth()+1}/${cur.getDate()}<span>（${WD[cur.getDay()]}）</span>`;
-  $("days").innerHTML=[0,1,2].map(n=>addDays(cur,n)).filter(d=>d<=last).map((d,n)=>card(d,n===0)).join("");
+  $("days").innerHTML=[0,1,2,3,4,5,6].map(n=>addDays(cur,n)).filter(d=>d<=last).map((d,n)=>card(d,n===0)).join("");
   $("goToday").classList.toggle("on",same(cur,today));
   $("prev").disabled=cur<=first;$("next").disabled=cur>=last;
 }
@@ -200,7 +202,7 @@ function renderMonth(){
     h+=`<button class="${cls}" data-d="${dd}" aria-label="${m}月${dd}日 ${esc(kindLabel(i.kind))}"><span class="n">${dd}</span>${i.kind?`<span class="p k-${esc(i.kind)}">${esc(i.kind)}</span>`:i.time?`<span class="p k-未定">${esc(i.time.slice(0,4))}</span>`:""}${i.ev?`<span class="ev"></span>`:""}</button>`;
   }
   $("grid").innerHTML=h;
-  $("detail").innerHTML=sel&&key(sel)===MONTHS[mi]?card(sel,true)+`<div style="text-align:center;margin-top:10px"><button id="jump" style="border:0;background:var(--pink);color:#fff;border-radius:999px;padding:10px 20px;font-weight:700">この日から3日間を表示</button></div>`:`<p class="empty" style="text-align:center">日付をタップすると詳細が出ます（●は学校行事あり）</p>`;
+  $("detail").innerHTML=sel&&key(sel)===MONTHS[mi]?card(sel,true)+`<div style="text-align:center;margin-top:10px"><button id="jump" style="border:0;background:var(--pink);color:#fff;border-radius:999px;padding:10px 20px;font-weight:700">この日から1週間を表示</button></div>`:`<p class="empty" style="text-align:center">日付をタップすると詳細が出ます（●は学校行事あり）</p>`;
   const j=$("jump");if(j)j.onclick=()=>{cur=new Date(sel);render();close()};
 }
 $("grid").onclick=e=>{const b=e.target.closest(".c");if(!b)return;const [y,m]=MONTHS[mi].split("-").map(Number);sel=new Date(y,m-1,+b.dataset.d);renderMonth()};
