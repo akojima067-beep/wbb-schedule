@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>女子バスケ 練習予定</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="女バス予定">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#111111">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく元気、部員がひと目で「今日は練習？」が分かる
+   IDEA: LunaLunaのような日付中心のスマホアプリ
+   PICTURE: 今日の大きなカード＋続く2日、右上から月カレンダー
+   COLOUR and TYPE: ピンク #ff4f8b・黒・白 / M PLUS Rounded 1c
+   LAYOUT: 1カラム、最大480px、カレンダーは下からのシート */
+:root{color-scheme:light dark;--bg:light-dark(#fff5f8,#121014);--card:light-dark(#fff,#1d1a20);--ink:light-dark(#151215,#f6eef2);--mute:light-dark(#8a7f86,#a89ca4);--pink:#ff4f8b;--pinkSoft:light-dark(#ffe1eb,#3a1e2a);--line:light-dark(#f2dbe3,#2e2830);--blk:light-dark(#111,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.wrap{max-width:480px;margin:0 auto;padding:0 16px 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--blk);color:#fff;padding:14px 16px 64px;border-radius:0 0 28px 28px}
+.bar{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.bar h1{font-size:17px;margin:0;flex:1;line-height:1.2;font-weight:800}
+.bar h1 small{display:block;font-size:11px;font-weight:500;opacity:.7}
+.logo{width:40px;height:40px;flex:none}
+.ib{width:44px;height:44px;border-radius:14px;border:0;background:#2a2a2a;display:grid;place-items:center}
+.ib svg{width:24px;height:24px}
+.today{max-width:480px;margin:18px auto 0;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.today .big{font-size:40px;font-weight:800;line-height:1}
+.today .big span{font-size:18px;margin-left:4px}
+.nav{display:flex;gap:6px}
+.nav button{height:36px;border-radius:18px;border:0;background:#2a2a2a;color:#fff;padding:0 12px;font-size:13px}
+.nav button.on{background:var(--pink)}
+</style>
+<header>
+  <div class="bar">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#fff"/><circle cx="32" cy="32" r="23" fill="#ff4f8b"/><g fill="none" stroke="#111" stroke-width="3"><path d="M9 32h46M32 9v46"/><path d="M16 15c9 9 9 25 0 34M48 15c-9 9-9 25 0 34"/></g></svg>
+    <h1>女子バスケ 練習予定<small>昭和学院秀英 女子バスケットボール部</small></h1>
+    <button class="ib" id="calBtn" aria-label="月のカレンダーを開く"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="#ff4f8b" stroke="none"/></svg></button>
+  </div>
+  <div class="today">
+    <div><div style="font-size:13px;opacity:.75" id="ym"></div><div class="big" id="bigDate"></div></div>
+    <div class="nav"><button id="prev" aria-label="前の日">‹</button><button id="goToday">今日</button><button id="next" aria-label="次の日">›</button></div>
+  </div>
+</header>
+
+<style>
+.days{margin-top:-44px;display:grid;gap:12px}
+.d{background:var(--card);border-radius:22px;padding:16px 18px;box-shadow:0 6px 18px rgba(255,79,139,.12);border:1px solid var(--line)}
+.d.main{padding:20px;border:2px solid var(--pink)}
+.dh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.dn{font-weight:800;font-size:20px}
+.main .dn{font-size:26px}
+.dw{font-size:13px;color:var(--mute)}
+.dw.sun{color:#e0245e}.dw.sat{color:#2f6fdb}
+.tag{margin-left:auto;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;white-space:nowrap}
+.k-練習{background:var(--pink);color:#fff}
+.k-練習試合{background:#111;color:#fff;box-shadow:inset 0 0 0 2px var(--pink)}
+.k-大会{background:#c4004f;color:#fff}
+.k-朝練のみ{background:var(--pinkSoft);color:var(--pink)}
+.k-自主トレ{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.k-OFF{background:light-dark(#ece7ea,#2c272e);color:var(--mute)}
+.k-未定{background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1.5px var(--line)}
+.time{font-size:18px;font-weight:700;margin:2px 0 6px}
+.main .time{font-size:22px}
+.row{display:flex;gap:8px;font-size:14px;padding-top:6px;border-top:1px dashed var(--line);margin-top:6px}
+.row b{flex:none;color:var(--pink);font-size:12px;padding-top:2px;width:4.2em}
+.empty{color:var(--mute);font-size:14px}
+.lbl{font-size:12px;font-weight:700;color:var(--pink);margin-bottom:2px}
+.foot{font-size:12px;color:var(--mute);text-align:center;margin-top:18px}
+</style>
+<main class="wrap"><div class="days" id="days"></div>
+<p class="foot" id="foot"></p></main>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.open{display:flex}
+.panel{background:var(--card);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:14px 12px 24px;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.ph{display:flex;align-items:center;gap:6px;padding:0 4px 10px}
+.ph h2{flex:1;margin:0;font-size:20px;text-align:center}
+.ph button{width:44px;height:44px;border-radius:14px;border:0;background:var(--pinkSoft);color:var(--pink);font-size:20px;font-weight:800}
+.ph button:disabled{opacity:.3}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.wd{font-size:11px;text-align:center;color:var(--mute);padding:4px 0}
+.wd:first-child{color:#e0245e}.wd:last-child{color:#2f6fdb}
+.c{border:0;background:transparent;border-radius:10px;min-height:66px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid transparent}
+.c .n{font-size:13px;font-weight:700;width:24px;height:24px;line-height:24px;border-radius:50%;text-align:center}
+.c.sun .n{color:#e0245e}.c.sat .n{color:#2f6fdb}
+.c.td .n{background:var(--pink);color:#fff}
+.c.sel{border-color:var(--pink);background:var(--pinkSoft)}
+.c .p{font-size:10px;line-height:1.2;padding:1px 4px;border-radius:6px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.c .ev{width:5px;height:5px;border-radius:50%;background:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 4px}
+.legend span{font-size:11px;padding:2px 8px;border-radius:999px}
+.detail{margin-top:10px}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="月のカレンダー">
+  <div class="panel">
+    <div class="ph"><button id="mPrev" aria-label="前の月">‹</button><h2 id="mTitle"></h2><button id="mNext" aria-label="次の月">›</button><button id="close" aria-label="閉じる">×</button></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend" id="legend"></div>
+    <div class="detail" id="detail"></div>
+  </div>
+</div>
+
+<script>
+{
+// [日, 学校行事, 区分, 練習時間・場所, 備考]  スプレッドシートより（2026/12/11時点）
+const DATA={
+"2026-12":[[1,"","OFF","",""],[2,"","練習","16:30〜（男バス）",""],[3,"","OFF","","神田外語"],[4,"高3期末考査[1]／考査前部活動停止","OFF","",""],[5,"[2]・高3三者面談開始","OFF","",""],[6,"","OFF","",""],[7,"[3]","OFF","",""],[8,"[4]","OFF","",""],[9,"採点日（高3自宅学習）","OFF","",""],[10,"自宅学習日","OFF","",""],[11,"2学期期末考査[1]","OFF","",""],[12,"[2]","OFF","",""],[13,"","OFF","",""],[14,"[3]","OFF","",""],[15,"[4]・高3自由登校開始","練習","14:30〜（男バス）",""],[16,"採点日（自宅学習日）","OFF","",""],[17,"学期末指導日[1]（①〜④）","練習","柏井へ　(昼から)",""],[18,"[2]（①〜④）","練習","〜15：00まで","クライミング全国大会"],[19,"[3]（①〜④）","OFF","","クライミング全国大会"],[20,"","OFF","","クライミング全国大会"],[21,"学期末指導日[4]（①〜④）","OFF","",""],[22,"全校自宅学習日","練習","渋幕へ（13:00〜15:00）","会議"],[23,"全校自宅学習日","OFF","",""],[24,"2学期終業式","練習","放課後　（男バス）",""],[25,"冬季休業・冬期講習","練習試合","対袖ヶ浦（am 柏井）",""],[26,"冬季休業・冬期講習","練習","講習後、シューティング","〜9：10 講習"],[27,"冬季休業","練習","国府台女子（am）？かOFF",""],[28,"冬季休業・冬期講習","自主トレ","",""],[29,"学校閉鎖","自主トレ","",""],[30,"学校閉鎖","自主トレ","",""],[31,"学校閉鎖","自主トレ","",""]],
+"2027-01":[[1,"元日・学校閉鎖","自主トレ","",""],[2,"学校閉鎖","自主トレ","",""],[3,"学校閉鎖","練習","柏井（9：00〜）",""],[4,"冬季休業・冬期講習","練習","8:30〜（男バス）",""],[5,"冬季休業・冬期講習","OFF","",""],[6,"冬季休業・冬期講習","OFF","",""],[7,"冬季休業","OFF","","外部模試"],[8,"3学期始業式","練習","放課後　（男バス）",""],[9,"","練習","13:20〜（男バス）",""],[10,"","練習","国府台女子（秀英 am）",""],[11,"成人の日","OFF","",""],[12,"","練習","16:30〜（男バス）",""],[13,"","OFF","",""],[14,"","練習","15:20〜（男バス）",""],[15,"","練習","15:20〜（男バス）",""],[16,"45分授業①〜④・入試準備／大学入学共通テスト[1]","自主トレ","",""],[17,"大学入学共通テスト[2]","","柏井？",""],[18,"高校入試（一般・帰国生）","自主トレ","",""],[19,"入試採点日・Power in Me","自主トレ","",""],[20,"中学午後特別入試・Power in Me","自主トレ","",""],[21,"創立記念日振替休日・Power in Me","","柏井？",""],[22,"中学第1回入試","自主トレ","",""],[23,"入試採点日（創立記念日）","自主トレ","",""],[24,"","","柏井？",""],[25,"","OFF","",""],[26,"","練習","16:30〜（男バス）",""],[27,"高1高2全統模試","OFF","",""],[28,"","練習","15:20〜（男バス）",""],[29,"","練習","15:20〜（男バス）",""],[30,"","練習","13:20〜（男バス）",""],[31,"","","柏井？",""]],
+"2027-02":[[1,"","OFF","",""],[2,"45分授業①〜④・入試準備","自主トレ","",""],[3,"中学校第2回入学試験","自主トレ","",""],[4,"","練習","15:20〜（男バス）",""],[5,"","練習","15:20〜（男バス）",""],[6,"中学校新入生説明会","練習","13:20〜（男バス）",""],[11,"建国記念の日","","",""],[13,"保護者会(受付13:30〜・全体会14:00)・①〜③参観授業(50分授業)・保護者会準備","","",""],[16,"(千葉県公立高校入試)","","",""],[17,"(千葉県公立高校入試)","","",""],[23,"天皇誕生日","","",""],[25,"中学3年生を送る会","","",""],[27,"45分授業①〜④・卒業式準備","","",""]],
+"2027-03":[[1,"高3卒業式予行"],[2,"高等学校卒業証書授与式・(中学校・高1・2自宅学習日)"],[6,"※高等学校新入生説明会 候補日"],[8,"第3学期期末考査[1]"],[9,"第3学期期末考査[2]"],[10,"第3学期期末考査[3]"],[11,"第3学期期末考査[4]"],[12,"(全校自宅学習)・採点日"],[13,"学年末指導日[1]・特別編成日課①〜④"],[15,"学年末指導日[2]・特別編成日課①〜④"],[16,"学年末指導日[3]・特別編成日課①〜④"],[17,"学年末指導日[4]・特別編成日課①〜④"],[18,"学年末指導日[5]"],[19,"(全校自宅学習)"],[21,"春分の日"],[22,"振替休日"],[24,"第3学期終業式(①大掃除②終業式・離任式③HR)"],[25,"春季休業日"],[26,"春季休業日"],[27,"春季休業日"],[28,"春季休業日"],[29,"春季休業日"],[30,"春季休業日"],[31,"春季休業日"]],
+"2027-04":[[1,"春季休業日"],[2,"春季休業日"],[3,"春季休業日"],[5,"第1学期始業式"],[7,"中学校入学式 13:30・高等学校入学式 10:00"],[8,"対面式・高1①〜⑥オリエンテーション・授業？ ＜3限後昼食？＞"],[9,"避難訓練(①〜⑥45分授業)？"],[15,"生徒健康診断"],[22,"第１学期保護者会"],[27,"芸術鑑賞教室(千葉県文化会館)"],[29,"昭和の日"]],
+"2027-05":[[1,"全体練習"],[3,"憲法記念日"],[4,"みどりの日"],[5,"こどもの日"],[8,"全体練習"],[13,"中学体育祭(予行)"],[15,"中学体育祭"],[17,"中学体育祭(予備日)"],[24,"第1学期中間考査[1]"],[25,"第1学期中間考査[2]"],[26,"第1学期中間考査[3]"],[27,"第1学期中間考査[4]"],[28,"高３校外学習(ディズニー)"]],
+"2027-06":[[10,"スポーツ大会"],[15,"(県民の日)(休業日)"],[17,"スポーツ大会(予備日)"]],
+"2027-07":[[2,"第1学期期末考査[1]"],[3,"第1学期期末考査[2]"],[5,"第1学期期末考査[3]"],[6,"第1学期期末考査[4]"],[7,"採点日・(全校自宅学習)"],[8,"学期末指導日[1] 特別編成日課①〜④"],[9,"特別編成日課①〜④・学期末指導日[2]"],[10,"(全校自宅学習)"],[11,"(全校自宅学習)"],[12,"特別編成日課①〜④・学期末指導日[3]"],[13,"特別編成日課①〜④・学期末指導日[4]"],[14,"(全校自宅学習)"],[15,"(全校自宅学習)"],[16,"第1学期終業式"],[18,"夏季休業日"],[19,"海の日・夏季休業日"],[20,"夏期講習(Ⅰ期)？・夏季休業日"],[21,"夏期講習(Ⅰ期)？・夏季休業日"],[22,"夏期講習(Ⅰ期)？・夏季休業日"],[23,"夏期講習(Ⅰ期)？・夏季休業日"],[24,"夏季休業日"],[25,"夏季休業日"],[26,"夏季休業日・夏期講習(Ⅱ期)？"],[27,"夏季休業日・夏期講習(Ⅱ期)？"],[28,"夏季休業日・夏期講習(Ⅱ期)？"],[29,"夏季休業日・夏期講習(Ⅱ期)？"],[30,"夏季休業日"],[31,"夏季休業日"]]
+};
+const MONTHS=Object.keys(DATA);
+const WD=["日","月","火","水","木","金","土"];
+const KINDS=["練習","練習試合","大会","朝練のみ","自主トレ","OFF"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1);
+function info(d){
+  const r=(DATA[key(d)]||[]).find(x=>x[0]===d.getDate())||[];
+  return {ev:r[1]||"",kind:r[2]||"",time:r[3]||"",note:r[4]||""};
+}
+const kindLabel=k=>k||"未定";
+const today=new Date();today.setHours(0,0,0,0);
+let cur=new Date(today);
+const first=new Date(2026,11,1),last=new Date(2027,6,31);
+if(cur<first)cur=new Date(first);if(cur>last)cur=new Date(last);
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const same=(a,b)=>a.getTime()===b.getTime();
+const rel=d=>{const n=Math.round((d-today)/864e5);return n===0?"今日":n===1?"明日":n===2?"あさって":n===-1?"昨日":""};
+
+function card(d,main){
+  const i=info(d),w=d.getDay(),k=kindLabel(i.kind);
+  const r=rel(d);
+  return `<article class="d${main?" main":""}">
+    ${r?`<div class="lbl">${r}</div>`:""}
+    <div class="dh"><span class="dn">${d.getMonth()+1}/${d.getDate()}</span><span class="dw ${w===0?"sun":w===6?"sat":""}">（${WD[w]}）</span><span class="tag k-${esc(k)}">${esc(k)}</span></div>
+    ${i.time?`<div class="time">${esc(i.time)}</div>`:(i.kind==="OFF"?`<div class="empty">部活はお休みです</div>`:!i.kind?`<div class="empty">予定はまだ決まっていません</div>`:"")}
+    ${i.ev?`<div class="row"><b>学校行事</b><span>${esc(i.ev)}</span></div>`:""}
+    ${i.note?`<div class="row"><b>備考</b><span>${esc(i.note)}</span></div>`:""}
+  </article>`;
+}
+function render(){
+  $("ym").textContent=`${cur.getFullYear()}年`;
+  $("bigDate").innerHTML=`${cur.getMonth()+1}/${cur.getDate()}<span>（${WD[cur.getDay()]}）</span>`;
+  $("days").innerHTML=[0,1,2].map(n=>addDays(cur,n)).filter(d=>d<=last).map((d,n)=>card(d,n===0)).join("");
+  $("goToday").classList.toggle("on",same(cur,today));
+  $("prev").disabled=cur<=first;$("next").disabled=cur>=last;
+}
+$("prev").onclick=()=>{if(cur>first){cur=addDays(cur,-1);render()}};
+$("next").onclick=()=>{if(cur<last){cur=addDays(cur,1);render()}};
+$("goToday").onclick=()=>{cur=new Date(Math.min(Math.max(today,first),last));render()};
+$("foot").textContent="スプレッドシートの内容（2026年12月〜2027年7月）を表示しています";
+
+// 月カレンダー
+let mi=Math.max(0,MONTHS.indexOf(key(cur))),sel=null;
+function renderMonth(){
+  const [y,m]=MONTHS[mi].split("-").map(Number);
+  $("mTitle").textContent=`${y}年${m}月`;
+  $("mPrev").disabled=mi===0;$("mNext").disabled=mi===MONTHS.length-1;
+  const start=new Date(y,m-1,1),days=new Date(y,m,0).getDate();
+  let h=WD.map(w=>`<div class="wd">${w}</div>`).join("");
+  for(let i=0;i<start.getDay();i++)h+=`<div></div>`;
+  for(let dd=1;dd<=days;dd++){
+    const d=new Date(y,m-1,dd),i=info(d),w=d.getDay();
+    const cls=["c",w===0?"sun":w===6?"sat":"",same(d,today)?"td":"",sel&&same(d,sel)?"sel":""].join(" ");
+    h+=`<button class="${cls}" data-d="${dd}" aria-label="${m}月${dd}日 ${esc(kindLabel(i.kind))}"><span class="n">${dd}</span>${i.kind?`<span class="p k-${esc(i.kind)}">${esc(i.kind)}</span>`:i.time?`<span class="p k-未定">${esc(i.time.slice(0,4))}</span>`:""}${i.ev?`<span class="ev"></span>`:""}</button>`;
+  }
+  $("grid").innerHTML=h;
+  $("detail").innerHTML=sel&&key(sel)===MONTHS[mi]?card(sel,true)+`<div style="text-align:center;margin-top:10px"><button id="jump" style="border:0;background:var(--pink);color:#fff;border-radius:999px;padding:10px 20px;font-weight:700">この日から3日間を表示</button></div>`:`<p class="empty" style="text-align:center">日付をタップすると詳細が出ます（●は学校行事あり）</p>`;
+  const j=$("jump");if(j)j.onclick=()=>{cur=new Date(sel);render();close()};
+}
+$("grid").onclick=e=>{const b=e.target.closest(".c");if(!b)return;const [y,m]=MONTHS[mi].split("-").map(Number);sel=new Date(y,m-1,+b.dataset.d);renderMonth()};
+$("legend").innerHTML=KINDS.map(k=>`<span class="k-${k}">${k}</span>`).join("");
+$("mPrev").onclick=()=>{if(mi>0){mi--;renderMonth()}};
+$("mNext").onclick=()=>{if(mi<MONTHS.length-1){mi++;renderMonth()}};
+function close(){$("sheet").classList.remove("open")}
+$("close").onclick=close;
+$("sheet").onclick=e=>{if(e.target.id==="sheet")close()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+$("calBtn").onclick=()=>{mi=Math.max(0,MONTHS.indexOf(key(cur)));sel=new Date(cur);renderMonth();$("sheet").classList.add("open")};
+render();
+}
+</script>
+</body>
+</html>
