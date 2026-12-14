@@ -280,18 +280,18 @@ const PLAYS=[{
  moves:[
   {p:3,t0:1.0,t1:2.0,to:[205,318]},
   {p:2,t0:1.0,t1:2.0,to:[172,360],screen:true},
-  {p:5,t0:1.2,t1:3.0,to:[207,388],c:[290,350],screen:true},
+  {p:5,t0:1.2,t1:3.0,to:[188,402],c:[290,350],screen:true},
   {p:3,t0:2.0,t1:3.1,to:[100,420],c:[100,315]},
-  {p:2,t0:3.0,t1:4.0,to:[340,418],c:[255,325]},
+  {p:2,t0:3.0,t1:4.2,to:[340,418],via:[[207,381],[211,373],[217,365],[224,359],[233,354],[242,352],[252,351],[261,352],[270,356],[278,361],[285,367],[291,375],[294,384]]},
   {p:4,t0:3.0,t1:4.0,to:[330,150]},
-  {p:5,t0:3.6,t1:4.1,to:[218,404]}
+  {p:5,t0:3.7,t1:4.2,to:[218,406]}
  ],
  fake:{to:2,t0:4.4,t1:5.1,amt:.42},
  pass:{t0:5.4},
  ends:[{to:5,label:'⑤ ゴール下（第一）'},{to:2,label:'② へ（ダメなら）'},{to:4,label:'④ へ（ダメなら）'}],
  steps:[
   {t:0,title:'配置',text:'図のように配置。①がエンドからスローイン。③と④はエルボー、②と⑤はゴール下の両ブロック。'},
-  {t:1.0,title:'スクリーン',text:'②・③・⑤が近づく。②が③にスクリーン、⑤が②にスクリーンをかける。③は左コーナーへ、②は⑤のスクリーンの上を通って逆サイドへ、④はトップへ開く。'},
+  {t:1.0,title:'スクリーン',text:'②・③・⑤が近づく。②が③にスクリーン、⑤が②にスクリーンをかける。③は左コーナーへ、②は⑤のスクリーンを使い、ノーチャージングエリアのラインに沿って逆サイドへ抜ける、④はトップへ開く。'},
   {t:4.3,title:'パス',text:'②にボールを出すふりをして、⑤の逆サイドのゴール下を狙う。ダメなら②か④にパス。'}
  ]
 }];
@@ -325,14 +325,15 @@ const gT=svg.querySelector('#trails'),gM=svg.querySelector('#marks'),gP=svg.quer
 let P=PLAYS[0],end=5,t=0,playing=false,last=0,speed=1;
 const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
 const lerp=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
+const along=(m,k)=>{if(!m.via)return bez(m.from,m.c,m.to,k);const pts=[m.from,...m.via,m.to];const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const d=k*L[L.length-1];let i=1;while(i<pts.length-1&&L[i]<d)i++;const seg=L[i]-L[i-1]||1;return lerp(pts[i-1],pts[i],(d-L[i-1])/seg)};
 const bez=(a,c,b,k)=>c?[(1-k)**2*a[0]+2*(1-k)*k*c[0]+k*k*b[0],(1-k)**2*a[1]+2*(1-k)*k*c[1]+k*k*b[1]]:lerp(a,b,k);
 // precompute each move's start point
 function prep(){let cur={};for(const k in P.start)cur[k]=P.start[k];
  P.moves.sort((a,b)=>a.t0-b.t0).forEach(m=>{m.from=cur[m.p];cur[m.p]=m.to});P.endPos=cur;}
 const passT1=()=>P.pass.t0+(end===4?.9:.6);
 const dur=()=>passT1()+1.4;
-function pos(p,tt){let q=P.start[p];for(const m of P.moves){if(m.p!=p)continue;if(tt>=m.t1)q=m.to;else if(tt>m.t0){q=bez(m.from,m.c,m.to,ease((tt-m.t0)/(m.t1-m.t0)));break}else break}return q}
-function pathD(m,k){let d='';const n=24;for(let i=0;i<=n;i++){const pt=bez(m.from,m.c,m.to,ease(k*i/n));d+=(i?'L':'M')+pt[0].toFixed(1)+' '+pt[1].toFixed(1)}return d}
+function pos(p,tt){let q=P.start[p];for(const m of P.moves){if(m.p!=p)continue;if(tt>=m.t1)q=m.to;else if(tt>m.t0){q=along(m,ease((tt-m.t0)/(m.t1-m.t0)));break}else break}return q}
+function pathD(m,k){let d='';const n=m.via?60:24;for(let i=0;i<=n;i++){const pt=along(m,ease(k*i/n));d+=(i?'L':'M')+pt[0].toFixed(1)+' '+pt[1].toFixed(1)}return d}
 const el=(tag,a,txt)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
 const hand=p=>{const q=pos(p,t);return p==1?[q[0]-4,q[1]-17]:[q[0]+12,q[1]-12]};
 function ballPos(){
@@ -347,7 +348,7 @@ function draw(){
  gT.textContent='';gM.textContent='';gP.textContent='';gB.textContent='';gL.textContent='';
  for(const m of P.moves){if(t<=m.t0)continue;const k=Math.min(1,(t-m.t0)/(m.t1-m.t0));const done=k>=1;
   gT.appendChild(el('path',{d:pathD(m,k),fill:'none',stroke:C.run,'stroke-width':3,'stroke-linecap':'round',opacity:.75,'marker-end':done&&!m.screen?'url(#ah)':''}));
-  if(done&&m.screen){const a=bez(m.from,m.c,m.to,.97),b=m.to;const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;const nx=-dy/L,ny=dx/L;const cx=b[0]-dx/L*16,cy=b[1]-dy/L*16;
+  if(done&&m.screen){const a=along(m,.97),b=m.to;const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;const nx=-dy/L,ny=dx/L;const cx=b[0]-dx/L*16,cy=b[1]-dy/L*16;
    gT.appendChild(el('path',{d:`M${cx+nx*12} ${cy+ny*12}L${cx-nx*12} ${cy-ny*12}`,stroke:C.run,'stroke-width':4.5,'stroke-linecap':'round'}))}}
  // passes
  const f=P.fake;if(t>f.t0&&t<P.pass.t0+.2){const a=hand(1),b=hand(f.to);const m=lerp(a,b,f.amt+.12);
