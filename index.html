@@ -43,6 +43,8 @@ header{background:linear-gradient(160deg,#4a4550,#34303a);color:#fff;padding:14p
 .today .big{font-size:40px;font-weight:800;line-height:1;margin-bottom:12px}
 .today .big span{font-size:18px;margin-left:4px}
 .hoop{width:128px;height:118px;flex:none;margin-bottom:-6px}
+.links{max-width:480px;margin:12px auto 0;display:flex;gap:8px}
+.links button{flex:1;height:42px;border-radius:14px;border:0;background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:14px}
 .nav{display:flex;gap:6px}
 .nav button{height:36px;border-radius:18px;border:0;background:rgba(255,255,255,.14);color:#fff;padding:0 12px;font-size:13px}
 .nav button.on{background:var(--pink)}
@@ -51,9 +53,9 @@ header{background:linear-gradient(160deg,#4a4550,#34303a);color:#fff;padding:14p
   <div class="bar">
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#fff"/><circle cx="32" cy="32" r="23" fill="#ff4f8b"/><g fill="none" stroke="#111" stroke-width="3"><path d="M9 32h46M32 9v46"/><path d="M16 15c9 9 9 25 0 34M48 15c-9 9-9 25 0 34"/></g></svg>
     <h1>昭和学院秀英高校<br>女子バスケットボール部<small>練習予定</small></h1>
-    <button class="ib" id="sakBtn" aria-label="作戦ボードを開く" style="width:auto;padding:0 14px;font-size:14px;font-weight:800;color:#fff">作戦</button>
     <button class="ib" id="calBtn" aria-label="月のカレンダーを開く"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="#ff4f8b" stroke="none"/></svg></button>
   </div>
+  <div class="links"><button id="buBtn">部則</button><button id="sakBtn" aria-label="作戦ボードを開く">作戦ボード</button></div>
   <div class="today">
     <div><div style="font-size:13px;opacity:.75" id="ym"></div><div class="big" id="bigDate"></div>
     <div class="nav"><button id="prev" aria-label="前の日">‹</button><button id="goToday">今日</button><button id="next" aria-label="次の日">›</button></div></div>
@@ -163,6 +165,70 @@ header{background:linear-gradient(160deg,#4a4550,#34303a);color:#fff;padding:14p
 .sk-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin:14px 4px 0}
 .sk-key svg{width:30px;height:12px;vertical-align:-1px;margin-right:4px}
 </style>
+<style>
+.bu-panel{max-width:560px}
+.bu-h{display:flex;align-items:center;gap:8px;padding:0 4px 12px}
+.bu-h h2{flex:1;margin:0;font-size:22px;font-weight:800}
+.bu-h button{width:44px;height:44px;border-radius:14px;border:0;background:var(--pinkSoft);color:var(--pink);font-size:20px;font-weight:800;flex:none}
+.bu-hero{background:linear-gradient(160deg,#4a4550,#34303a);color:#fff;border-radius:22px;padding:20px 20px 18px;margin:0 2px}
+.bu-hero .k{font-size:12px;font-weight:700;color:var(--pink);letter-spacing:.04em}
+.bu-hero p.m{margin:6px 0 12px;font-size:19px;font-weight:800;line-height:1.5;text-wrap:balance}
+.bu-hero p{margin:0;font-size:14px;line-height:1.75;opacity:.92}
+.bu-hero .goal{margin-top:12px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.3);font-weight:700;font-size:15px}
+.bu-sec{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 18px 14px;margin:12px 2px 0}
+.bu-sec h3{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:18px;line-height:1.35}
+.bu-sec h3 .no{flex:none;width:32px;height:32px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-size:16px}
+.bu-sec h3 small{display:block;font-size:12px;color:var(--mute);font-weight:700}
+.bu-sec ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.bu-sec li{position:relative;padding-left:18px;font-size:15px;line-height:1.75}
+.bu-sec li::before{content:"";position:absolute;left:3px;top:.7em;width:7px;height:7px;border-radius:50%;background:var(--pink)}
+.bu-sec h4{margin:12px 0 6px;font-size:15px;color:var(--pink)}
+.bu-pt{background:var(--pinkSoft);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700;line-height:1.7;margin-top:10px}
+</style>
+<div class="sheet" id="buSheet" role="dialog" aria-modal="true" aria-label="部則">
+ <div class="panel bu-panel">
+  <div class="bu-h"><h2>女バスの部則</h2><button id="buClose" aria-label="閉じる">×</button></div>
+  <div class="bu-hero">
+   <div class="k">わたしたちが目指すこと</div>
+   <p class="m">バスケットボールを通して人として成長し、社会に出てから活躍できる土台をつくろう</p>
+   <p>中学・高校時代は、心も体も大きく伸びる貴重な時期です。</p>
+   <div class="goal">一人ひとりが技術を高めて勝利を目指しながら、チームとして一緒に成長し、強くなっていこう！</div>
+  </div>
+
+  <section class="bu-sec"><h3><span class="no">1</span>みんなそろって練習しよう</h3><ul>
+   <li>放課後や休日の予定（模試や英検など）は早めに確認しておこう。活動日が決まったら、全員そろって練習できるようにしよう。</li>
+   <li>バスケはチームスポーツ。少ない人数のチームだからこそ、一人ひとりの参加がチーム練習を支えています。全員の気持ちがそろえば、大会でも戦えるチームになれる！</li>
+   <li>体調管理とケガの予防も、大切な練習の一部です。</li>
+   <li>どうしても休むときは、前もって顧問の先生と部長に相談しよう。休んだ分は、自分なりに取り戻す工夫をしてみよう。</li>
+  </ul></section>
+
+  <section class="bu-sec"><h3><span class="no">2</span>時間を大切に、早めの準備を</h3><ul>
+   <li>体育館は他の部と分けて使っているので、放課後に使える時間は限られています。だからこそ、その時間で思いきりうまくなろう。</li>
+   <li>時間を大切にする習慣は、授業と部活、勉強と休憩の切り替えなど、メリハリのある毎日につながります。</li>
+   <li>大事な試合や試験でベストを出せるのは、気分や調子に左右されず、コツコツ積み重ねてきた人。調子が悪い日も「今日できること」を見つけて、一歩ずつ前に進もう。</li>
+  </ul></section>
+
+  <section class="bu-sec"><h3><span class="no">3</span><span>礼儀と感謝を忘れずに<small>すべての人間関係の基本</small></span></h3><ul>
+   <li>自分から先に気づいて、相手にしっかり伝わる声であいさつしよう。</li>
+   <li>人の前を通るときは、頭を少し下げて通ろう。ちょっとした気づかいが大切です。</li>
+   <li>応援されるチーム・応援される人になるために、まずは毎日の学校生活から。服装、授業への取り組み、提出物、遅刻や欠席など、日々の積み重ねが部活の結果や進路にもつながっていきます。</li>
+  </ul></section>
+
+  <section class="bu-sec"><h3><span class="no">4</span>ルールと競技の特性を理解して守ろう</h3>
+   <h4>① フェアプレーの精神</h4><ul>
+    <li>ファウルは、相手のケガや自分の故障にもつながります。</li>
+    <li>思い通りにいかないときこそ、気持ちをコントロールできる選手になろう。</li></ul>
+   <div class="bu-pt">自分を律する力は、コートの外でも一生の武器になる！</div>
+   <h4>② 審判・オフィシャルへの感謝</h4><ul>
+    <li>審判やオフィシャルがいるから、試合ができます。オフィシャルを正確に行うことは、チーム力アップとまわりからの信頼につながります。</li>
+    <li>誰も持っていないボールは、相手チームが出したものでも自分から拾いに行こう。「気づいて動ける人」を目指そう。</li>
+    <li>審判にはできるだけ手渡しで。難しい場面では、ていねいなパスで渡そう。</li></ul>
+   <h4>③ 対戦相手をリスペクト</h4><ul>
+    <li>試合中は相手チームでも、同じスポーツに打ち込む同世代の仲間です。</li></ul>
+  </section>
+ </div>
+</div>
+
 <div class="sheet" id="skSheet" role="dialog" aria-modal="true" aria-label="作戦ボード">
  <div class="panel sk-panel">
   <div class="sk-h"><h2><small id="skPKind"></small><span id="skPName"></span></h2><button id="skClose" aria-label="閉じる">×</button></div>
@@ -401,6 +467,18 @@ document.getElementById('skClose').addEventListener('click',skClose);
 sk.addEventListener('click',e=>{if(e.target===sk)skClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sk.classList.contains('open'))skClose()});
 if(location.hash==='#sakusen')skOpen();
+}
+</script>
+<script>
+{
+const b=document.getElementById('buSheet');
+const open=()=>{b.classList.add('open');b.querySelector('.panel').scrollTop=0};
+const close=()=>{b.classList.remove('open');if(location.hash==='#busoku')history.replaceState(null,'',location.pathname+location.search)};
+document.getElementById('buBtn').addEventListener('click',open);
+document.getElementById('buClose').addEventListener('click',close);
+b.addEventListener('click',e=>{if(e.target===b)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&b.classList.contains('open'))close()});
+if(location.hash==='#busoku')open();
 }
 </script>
 </body>
