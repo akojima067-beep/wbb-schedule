@@ -51,6 +51,7 @@ header{background:linear-gradient(160deg,#4a4550,#34303a);color:#fff;padding:14p
   <div class="bar">
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#fff"/><circle cx="32" cy="32" r="23" fill="#ff4f8b"/><g fill="none" stroke="#111" stroke-width="3"><path d="M9 32h46M32 9v46"/><path d="M16 15c9 9 9 25 0 34M48 15c-9 9-9 25 0 34"/></g></svg>
     <h1>昭和学院秀英高校<br>女子バスケットボール部<small>練習予定</small></h1>
+    <button class="ib" id="sakBtn" aria-label="作戦ボードを開く" style="width:auto;padding:0 14px;font-size:14px;font-weight:800;color:#fff">作戦</button>
     <button class="ib" id="calBtn" aria-label="月のカレンダーを開く"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="#ff4f8b" stroke="none"/></svg></button>
   </div>
   <div class="today">
@@ -129,6 +130,60 @@ header{background:linear-gradient(160deg,#4a4550,#34303a);color:#fff;padding:14p
     <div class="legend" id="legend"></div>
     <div class="detail" id="detail"></div>
   </div>
+</div>
+
+<style>
+.sk-panel{max-width:560px}
+.sk-h{display:flex;align-items:center;gap:8px;padding:0 4px 10px}
+.sk-h h2{flex:1;margin:0;font-size:22px;font-weight:800;line-height:1.2}
+.sk-h h2 small{display:block;font-size:12px;font-weight:700;color:var(--pink)}
+.sk-h button{width:44px;height:44px;border-radius:14px;border:0;background:var(--pinkSoft);color:var(--pink);font-size:20px;font-weight:800;flex:none}
+.sk-plays{display:flex;gap:6px;overflow-x:auto;padding:0 4px 10px}
+.sk-plays[hidden]{display:none}
+.sk-plays button{flex:none;border:0;background:var(--pinkSoft);color:var(--pink);border-radius:999px;padding:8px 16px;min-height:40px;font-weight:700}
+.sk-plays button[aria-pressed=true]{background:var(--pink);color:#fff}
+.sk-court{background:#34303a;border-radius:18px;padding:6px;overflow:hidden}
+#skCourt{display:block;width:100%;height:auto}
+.sk-ctl{display:flex;align-items:center;gap:10px;margin:12px 4px 4px}
+.sk-play{flex:none;width:56px;height:56px;border-radius:50%;border:0;background:var(--pink);color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(255,79,139,.4)}
+.sk-play svg{width:24px;height:24px}
+#skSeek{flex:1;accent-color:var(--pink);height:44px}
+.sk-spd{flex:none;border:0;background:var(--pinkSoft);color:var(--pink);border-radius:12px;padding:6px 12px;min-height:44px;font-weight:700;font-size:14px}
+.sk-lb{font-size:12px;font-weight:700;color:var(--mute);margin:12px 4px 6px}
+.sk-ends{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px}
+.sk-ends button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:42px;font-weight:700;font-size:14px}
+.sk-ends button[aria-pressed=true]{background:#111;color:#fff;border-color:#111;box-shadow:inset 0 0 0 2px var(--pink)}
+.sk-steps{list-style:none;margin:12px 0 0;padding:0 4px;display:grid;gap:8px}
+.sk-steps li button{width:100%;text-align:left;display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px 14px}
+.sk-steps li button[aria-current=true]{border-color:var(--pink);background:var(--pinkSoft)}
+.sk-steps .no{width:32px;height:32px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:17px;font-weight:800}
+.sk-steps li button[aria-current=true] .no{background:var(--pink)}
+.sk-steps b{display:block;font-size:16px}
+.sk-steps p{margin:2px 0 0;font-size:14px;line-height:1.65}
+.sk-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin:14px 4px 0}
+.sk-key svg{width:30px;height:12px;vertical-align:-1px;margin-right:4px}
+</style>
+<div class="sheet" id="skSheet" role="dialog" aria-modal="true" aria-label="作戦ボード">
+ <div class="panel sk-panel">
+  <div class="sk-h"><h2><small id="skPKind"></small><span id="skPName"></span></h2><button id="skClose" aria-label="閉じる">×</button></div>
+  <div class="sk-plays" id="skPlays" aria-label="作戦の選択"></div>
+  <div class="sk-court"><svg id="skCourt" viewBox="-14 -14 528 520" role="img" aria-label="ハーフコートの作戦図"></svg></div>
+  <div class="sk-ctl">
+   <button class="sk-play" id="skPBtn" aria-label="再生"><svg viewBox="0 0 24 24" id="skPIco"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button>
+   <input type="range" id="skSeek" min="0" max="1000" value="0" aria-label="再生位置">
+   <button class="sk-spd" id="skSpd">ふつう</button>
+  </div>
+  <div class="sk-lb">最後のパス先</div>
+  <div class="sk-ends" id="skEnds" role="group" aria-label="パス先"></div>
+  <ol class="sk-steps" id="skSteps"></ol>
+  <div class="sk-key">
+   <span><svg viewBox="0 0 30 12"><circle cx="6" cy="6" r="5.5" fill="#ff4f8b"/></svg>オフェンス</span>
+   <span><svg viewBox="0 0 30 12"><circle cx="6" cy="6" r="5.5" fill="#111" stroke="#fff"/></svg>スローイン</span>
+   <span><svg viewBox="0 0 30 12"><path d="M2 6h22" stroke="currentColor" stroke-width="2.5"/><path d="M24 1v10" stroke="currentColor" stroke-width="3"/></svg>スクリーン</span>
+   <span><svg viewBox="0 0 30 12"><path d="M2 6h18" stroke="currentColor" stroke-width="2.5"/><path d="M19 1l8 5-8 5z" fill="currentColor"/></svg>移動</span>
+   <span><svg viewBox="0 0 30 12"><path d="M2 6h18" stroke="#2f6fdb" stroke-width="2.5" stroke-dasharray="4 3"/><path d="M19 1l8 5-8 5z" fill="#2f6fdb"/></svg>パス</span>
+  </div>
+ </div>
 </div>
 
 <script>
@@ -215,6 +270,136 @@ $("sheet").onclick=e=>{if(e.target.id==="sheet")close()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 $("calBtn").onclick=()=>{mi=Math.max(0,MONTHS.indexOf(key(cur)));sel=new Date(cur);renderMonth();$("sheet").classList.add("open")};
 render();
+}
+</script>
+<script>
+{
+const PLAYS=[{
+ id:'end2',name:'エンド２番',kind:'エンドスローイン',
+ start:{1:[318,478],2:[155,395],3:[155,262],4:[345,262],5:[345,395]},
+ moves:[
+  {p:3,t0:1.0,t1:2.0,to:[205,318]},
+  {p:2,t0:1.0,t1:2.0,to:[172,360],screen:true},
+  {p:5,t0:1.2,t1:3.0,to:[207,388],c:[290,350],screen:true},
+  {p:3,t0:2.0,t1:3.1,to:[100,420],c:[100,315]},
+  {p:2,t0:3.0,t1:4.0,to:[340,418],c:[195,478]},
+  {p:4,t0:3.0,t1:4.0,to:[330,150]},
+  {p:5,t0:3.6,t1:4.1,to:[218,404]}
+ ],
+ fake:{to:2,t0:4.4,t1:5.1,amt:.42},
+ pass:{t0:5.4},
+ ends:[{to:5,label:'⑤ ゴール下（第一）'},{to:2,label:'② へ（ダメなら）'},{to:4,label:'④ へ（ダメなら）'}],
+ steps:[
+  {t:0,title:'配置',text:'図のように配置。①がエンドからスローイン。③と④はエルボー、②と⑤はゴール下の両ブロック。'},
+  {t:1.0,title:'スクリーン',text:'②・③・⑤が近づく。②が③にスクリーン、⑤が②にスクリーンをかける。③は左コーナーへ、②はゴール下を抜けて逆サイドへ、④はトップへ開く。'},
+  {t:4.3,title:'パス',text:'②にボールを出すふりをして、⑤の逆サイドのゴール下を狙う。ダメなら②か④にパス。'}
+ ]
+}];
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('skCourt');
+const C={off:'#ff4f8b',inb:'#111',line:'#fff',wood:'#e4b97f',paint:'#4a4550',run:'#151215',pass:'#2f6fdb'};
+const courtSVG=`<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${C.run}"/></marker>
+<marker id="ap" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${C.pass}"/></marker>
+<linearGradient id="fl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e9c18c"/><stop offset="1" stop-color="#dcae70"/></linearGradient>
+</defs>
+<rect x="-14" y="-14" width="528" height="520" fill="#34303a"/>
+<rect x="0" y="0" width="500" height="450" fill="url(#fl)"/>
+<g stroke="rgba(150,100,50,.18)" stroke-width="1">${Array.from({length:16},(_,i)=>`<path d="M${i*32+16} 0V450"/>`).join('')}</g>
+<rect x="168" y="257" width="164" height="193" fill="${C.paint}" opacity=".45"/>
+<g fill="none" stroke="${C.line}" stroke-width="3">
+<rect x="0" y="0" width="500" height="450"/>
+<path d="M190 0A60 60 0 0 0 310 0"/>
+<path d="M30 450V350A225 225 0 0 1 470 350V450"/>
+<rect x="168" y="257" width="164" height="193"/>
+<path d="M190 257A60 60 0 0 1 310 257"/>
+<path d="M190 257A60 60 0 0 0 310 257" stroke-dasharray="8 8" opacity=".7"/>
+<path d="M208 410V397A42 42 0 0 1 292 397V410"/>
+<path d="M220 410H280" stroke-width="4"/>
+<circle cx="250" cy="397" r="8" stroke="#ff7a3d"/>
+</g>
+<g id="trails"></g><g id="marks"></g><g id="players"></g><g id="ballg"></g><g id="labels"></g>`;
+svg.innerHTML=courtSVG;
+const gT=svg.querySelector('#trails'),gM=svg.querySelector('#marks'),gP=svg.querySelector('#players'),gB=svg.querySelector('#ballg'),gL=svg.querySelector('#labels');
+
+let P=PLAYS[0],end=5,t=0,playing=false,last=0,speed=1;
+const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
+const lerp=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
+const bez=(a,c,b,k)=>c?[(1-k)**2*a[0]+2*(1-k)*k*c[0]+k*k*b[0],(1-k)**2*a[1]+2*(1-k)*k*c[1]+k*k*b[1]]:lerp(a,b,k);
+// precompute each move's start point
+function prep(){let cur={};for(const k in P.start)cur[k]=P.start[k];
+ P.moves.sort((a,b)=>a.t0-b.t0).forEach(m=>{m.from=cur[m.p];cur[m.p]=m.to});P.endPos=cur;}
+const passT1=()=>P.pass.t0+(end===4?.9:.6);
+const dur=()=>passT1()+1.4;
+function pos(p,tt){let q=P.start[p];for(const m of P.moves){if(m.p!=p)continue;if(tt>=m.t1)q=m.to;else if(tt>m.t0){q=bez(m.from,m.c,m.to,ease((tt-m.t0)/(m.t1-m.t0)));break}else break}return q}
+function pathD(m,k){let d='';const n=24;for(let i=0;i<=n;i++){const pt=bez(m.from,m.c,m.to,ease(k*i/n));d+=(i?'L':'M')+pt[0].toFixed(1)+' '+pt[1].toFixed(1)}return d}
+const el=(tag,a,txt)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
+const hand=p=>{const q=pos(p,t);return p==1?[q[0]-4,q[1]-17]:[q[0]+12,q[1]-12]};
+function ballPos(){
+ const f=P.fake,s=P.pass.t0,e1=passT1();
+ if(t<f.t0)return hand(1);
+ if(t<f.t1){const k=(t-f.t0)/(f.t1-f.t0);const a=k<.5?ease(k*2):ease((1-k)*2);return lerp(hand(1),hand(f.to),a*f.amt)}
+ if(t<s)return hand(1);
+ if(t<e1){const k=ease((t-s)/(e1-s));const b=lerp(hand(1),hand(end),k);b[1]-=Math.sin(Math.PI*k)*18;return b}
+ return hand(end);
+}
+function draw(){
+ gT.textContent='';gM.textContent='';gP.textContent='';gB.textContent='';gL.textContent='';
+ for(const m of P.moves){if(t<=m.t0)continue;const k=Math.min(1,(t-m.t0)/(m.t1-m.t0));const done=k>=1;
+  gT.appendChild(el('path',{d:pathD(m,k),fill:'none',stroke:C.run,'stroke-width':3,'stroke-linecap':'round',opacity:.75,'marker-end':done&&!m.screen?'url(#ah)':''}));
+  if(done&&m.screen){const a=bez(m.from,m.c,m.to,.97),b=m.to;const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;const nx=-dy/L,ny=dx/L;const cx=b[0]-dx/L*16,cy=b[1]-dy/L*16;
+   gT.appendChild(el('path',{d:`M${cx+nx*12} ${cy+ny*12}L${cx-nx*12} ${cy-ny*12}`,stroke:C.run,'stroke-width':4.5,'stroke-linecap':'round'}))}}
+ // passes
+ const f=P.fake;if(t>f.t0&&t<P.pass.t0+.2){const a=hand(1),b=hand(f.to);const m=lerp(a,b,f.amt+.12);
+  gT.appendChild(el('path',{d:`M${a[0]} ${a[1]}L${m[0]} ${m[1]}`,stroke:C.pass,'stroke-width':3,'stroke-dasharray':'5 5',fill:'none','marker-end':'url(#ap)',opacity:.6}));
+  tag(m[0]+6,m[1]+22,'パスフェイク',C.pass)}
+ if(t>P.pass.t0){const a=hand(1),b=hand(end);const k=Math.min(1,(t-P.pass.t0)/(passT1()-P.pass.t0));const m=lerp(a,b,ease(k));
+  gT.appendChild(el('path',{d:`M${a[0]} ${a[1]}L${m[0]} ${m[1]}`,stroke:C.pass,'stroke-width':3.5,'stroke-dasharray':'7 5',fill:'none','marker-end':k>=1?'url(#ap)':''}));
+  if(k>=1){const q=pos(end,t);tag(q[0],q[1]-26,end===5?'ゴール下！':'パス',C.pass)}}
+ // players
+ for(const p of Object.keys(P.start)){const q=pos(+p,t);const g=el('g',{transform:`translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})`});
+  g.appendChild(el('circle',{r:17,fill:'rgba(0,0,0,.25)',cx:1.5,cy:2.5}));
+  g.appendChild(el('circle',{r:16,fill:p==1?C.inb:C.off,stroke:'#fff','stroke-width':3}));
+  g.appendChild(el('text',{y:6.5,'text-anchor':'middle','font-size':19,'font-weight':700,fill:'#fff','font-family':'M PLUS Rounded 1c,sans-serif'},p));
+  gP.appendChild(g)}
+ const b=ballPos();const bg=el('g',{transform:`translate(${b[0].toFixed(1)} ${b[1].toFixed(1)})`});
+ bg.appendChild(el('circle',{r:8.5,fill:'#f39a2e',stroke:'#5a2a0c','stroke-width':1.6}));
+ bg.appendChild(el('path',{d:'M-8.5 0H8.5M0-8.5V8.5M-6-6Q-2 0-6 6M6-6Q2 0 6 6',stroke:'#5a2a0c','stroke-width':1.2,fill:'none'}));gB.appendChild(bg);
+ // ui
+ document.getElementById('skSeek').value=Math.round(t/dur()*1000);
+ const si=P.steps.reduce((a,s,i)=>t>=s.t?i:a,0);
+ document.querySelectorAll('#skSteps button').forEach((x,i)=>x.setAttribute('aria-current',i===si));
+}
+function tag(x,y,s,col){const w=s.length*15+14;x=Math.max(w/2-10,Math.min(510-w/2,x));
+ gL.appendChild(el('rect',{x:x-w/2,y:y-15,width:w,height:24,rx:12,fill:'#fff',stroke:col,'stroke-width':2}));
+ gL.appendChild(el('text',{x,y:y+2,'text-anchor':'middle','font-size':14,'font-weight':700,fill:col},s))}
+function setPlay(v){playing=v;document.getElementById('skPBtn').setAttribute('aria-label',v?'一時停止':'再生');
+ document.getElementById('skPIco').innerHTML=v?'<path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/>':'<path d="M7 4l13 8-13 8z" fill="currentColor"/>';
+ if(v){last=performance.now();requestAnimationFrame(loop)}}
+function loop(now){if(!playing)return;t+=(now-last)/1000*speed;last=now;if(t>=dur()){t=dur();draw();setPlay(false);return}draw();requestAnimationFrame(loop)}
+function ui(){
+ document.getElementById('skPlays').hidden=PLAYS.length<2;document.getElementById('skPlays').innerHTML=PLAYS.map(x=>`<button data-id="${x.id}" aria-pressed="${x===P}">${x.name}</button>`).join('');
+ document.getElementById('skPName').textContent=P.name;document.getElementById('skPKind').textContent=P.kind;
+ document.getElementById('skEnds').innerHTML=P.ends.map(e=>`<button data-to="${e.to}" aria-pressed="${e.to===end}">${e.label}</button>`).join('');
+ document.getElementById('skSteps').innerHTML=P.steps.map((s,i)=>`<li><button data-i="${i}"><span class="no num">${i+1}</span><span><b>${s.title}</b><p>${s.text}</p></span></button></li>`).join('');
+}
+document.getElementById('skPBtn').addEventListener('click',()=>{if(playing){setPlay(false)}else{if(t>=dur()-.01)t=0;setPlay(true)}});
+document.getElementById('skSeek').addEventListener('input',e=>{setPlay(false);t=e.target.value/1000*dur();draw()});
+document.getElementById('skSpd').addEventListener('click',e=>{speed=speed===1?.5:1;e.target.textContent=speed===1?'ふつう':'ゆっくり'});
+document.getElementById('skEnds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;end=+b.dataset.to;ui();t=Math.min(t,P.steps[2].t);setPlay(true)});
+document.getElementById('skSteps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;t=P.steps[i].t;draw();setPlay(true)});
+document.getElementById('skPlays').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;P=PLAYS.find(x=>x.id===b.dataset.id)||P;prep();t=0;ui();draw()});
+prep();ui();draw();
+
+// sheet
+const sk=document.getElementById('skSheet');
+function skOpen(){sk.classList.add('open');t=0;draw()}
+function skClose(){sk.classList.remove('open');setPlay(false);if(location.hash==='#sakusen')history.replaceState(null,'',location.pathname+location.search)}
+document.getElementById('sakBtn').addEventListener('click',skOpen);
+document.getElementById('skClose').addEventListener('click',skClose);
+sk.addEventListener('click',e=>{if(e.target===sk)skClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sk.classList.contains('open'))skClose()});
+if(location.hash==='#sakusen')skOpen();
 }
 </script>
 </body>
