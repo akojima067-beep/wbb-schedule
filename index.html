@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>女子バスケ 練習予定</title>
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-v2-192.png">
+<link rel="apple-touch-icon" href="icon-v2-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -486,9 +486,6 @@ if(location.hash==='#busoku')open();
 :root{--lame:radial-gradient(circle,#fff 0 .6px,transparent 1.3px) 0 0/7px 7px,radial-gradient(circle,#fff7d6 0 .5px,transparent 1.1px) 3px 4px/11px 9px,radial-gradient(circle,#8a6410 0 .5px,transparent 1.1px) 5px 1px/9px 13px,linear-gradient(135deg,#b8871b,#f6d872 30%,#c99a25 50%,#f2d266 72%,#b07d14)}
 .nav button.on,.k-大会,.c.td .n,.sk-plays button[aria-pressed=true],.sk-play,.sk-steps li button[aria-current=true] .no,.bu-sec h3 .no,#jump,.k-練習試合{position:relative;overflow:hidden;isolation:isolate}
 .nav button.on,.k-大会,.c.td .n,.sk-plays button[aria-pressed=true],.sk-play,.sk-steps li button[aria-current=true] .no,.bu-sec h3 .no,#jump{background:var(--lame)!important;text-shadow:0 1px 0 rgba(255,255,255,.35)}
-.nav button.on::after,.k-大会::after,.c.td .n::after,.sk-play::after,.bu-sec h3 .no::after,#jump::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.75) 48%,transparent 62%) -150% 0/250% 100% no-repeat;animation:sheen 3.2s ease-in-out infinite;pointer-events:none;mix-blend-mode:soft-light}
-.nav button.on::after,.k-大会::after,.c.td .n::after,.sk-play::after,.bu-sec h3 .no::after,#jump::after{z-index:0;mix-blend-mode:normal;opacity:.7}
-@keyframes sheen{0%,35%{background-position:-150% 0}75%,100%{background-position:250% 0}}
 .k-練習試合{box-shadow:none!important;border:2px solid transparent;background:linear-gradient(#14275e,#14275e) padding-box,var(--lame) border-box!important;padding:2px 10px}
 .d.main{border:2.5px solid transparent!important;background:linear-gradient(var(--card),var(--card)) padding-box,var(--lame) border-box!important;box-shadow:0 0 0 1px rgba(212,167,44,.15),0 8px 26px rgba(212,167,44,.28)!important}
 .bu-sec li::before{background:var(--lame)!important;box-shadow:0 0 6px rgba(244,210,110,.9)}
@@ -498,17 +495,16 @@ header>*:not(.glit),.bu-hero>*:not(.glit){position:relative;z-index:1}
 .glit{position:absolute;inset:0;pointer-events:none;z-index:0}
 .days{position:relative;z-index:2}
 .c.td .n{font-weight:800;text-shadow:0 0 3px #fff8dc,0 0 1px #fff}
-.glit i{position:absolute;display:block;border-radius:50%;background:#fff3c4;box-shadow:0 0 6px 1px rgba(255,220,120,.9);opacity:.35;animation:tw var(--d) ease-in-out var(--w) infinite}
+.glit i{position:absolute;display:block;border-radius:50%;background:#fff3c4;box-shadow:0 0 6px 1px rgba(255,220,120,.9);opacity:var(--o);transform:rotate(var(--r))}
 .glit i.s{border-radius:0;background:linear-gradient(#fff,#ffe08a);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);box-shadow:none;filter:drop-shadow(0 0 3px rgba(255,220,120,.9))}
-@keyframes tw{0%,100%{opacity:.15;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
-@media (prefers-reduced-motion:reduce){.glit i{opacity:.7}}
+
 </style>
 <script>
 {
   const add=(host,n)=>{if(!host)return;const g=document.createElement("div");g.className="glit";g.setAttribute("aria-hidden","true");
-    for(let i=0;i<n*3;i++){const e=document.createElement("i");const star=Math.random()<.15;const s=star?6+Math.random()*10:1+Math.random()*(Math.random()<.8?2:3.5);
+    for(let i=0;i<n*3;i++){const e=document.createElement("i");const star=Math.random()<.07;const s=star?5+Math.random()*7:1+Math.random()*(Math.random()<.8?2:3.5);
       if(star)e.className="s";Object.assign(e.style,{left:Math.random()*100+"%",top:Math.random()*100+"%",width:s+"px",height:s+"px"});
-      e.style.setProperty("--d",(1.6+Math.random()*2.4).toFixed(2)+"s");e.style.setProperty("--w",(-Math.random()*4).toFixed(2)+"s");g.appendChild(e)}
+      e.style.setProperty("--o",(.35+Math.random()*.65).toFixed(2));e.style.setProperty("--r",(Math.random()<.5?0:45)+"deg");g.appendChild(e)}
     host.prepend(g)};
   add(document.querySelector("header"),46);
   document.querySelectorAll(".bu-hero").forEach(h=>add(h,22));
